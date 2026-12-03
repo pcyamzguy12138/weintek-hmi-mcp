@@ -9,6 +9,7 @@ version = "1.12.2"
 description = "Local MCP server for Weintek EasyBuilder Pro. Turn Excel or JSON specs into editable HMI projects, preview screens, and trace controls back to PLC or HMI addresses."
 requires-python = ">=3.10"
 readme = "README.md"
+license = {file = "LICENSE.md"}
 dynamic = ["dependencies"]
 
 [project.scripts]
