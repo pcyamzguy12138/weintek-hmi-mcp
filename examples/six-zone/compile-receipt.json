@@ -1,6 +1,7 @@
 {
-  "sourceSha256": "1e356674d8ae9b5fde17b4134ff3fb5cc3aae07206841805b371afba5e3dffe4",
-  "runtimeSha256": "f12489d247041fbbd5de574b5a3e153042da89b6fdd36818a159c21e8dc952c2",
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
+  "sourceSha256": "1240bf1c27153084ed06152f655cc244454b64928eb34930da7aabdaf31f0f1e",
+  "runtimeSha256": "2e989446e7b7174430fb44d99096e10b41ada3ab99570f47a6dcc633066675dc",
   "ok": true,
   "errors": 0,
   "warnings": 1,

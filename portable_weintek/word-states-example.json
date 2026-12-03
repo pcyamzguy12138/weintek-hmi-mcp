@@ -1,4 +1,5 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
   "schema": "weintek-project-assembly/1",
   "项目名": "工况模式核对",
   "母版": "clean-lab",

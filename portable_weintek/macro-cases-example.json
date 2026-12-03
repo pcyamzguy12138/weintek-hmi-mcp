@@ -1,4 +1,5 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
   "project":"独立生成示例/Demo.cmtp",
   "runtime":"独立生成示例/Demo.cxob",
   "compile_receipt":"独立生成示例/compile.json",

@@ -248,6 +248,9 @@ def write_review_xlsx(request: dict, path, *, tables=None, attachment="requireme
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>')
     rootrels = ET.Element("Relationships", xmlns=package)
     ET.SubElement(rootrels, "Relationship", Id="rId1", Type=rel+"/officeDocument", Target="xl/workbook.xml")
+    if __package__:from . import provenance
+    else:import provenance
+    provenance.workbook(entries,types,rootrels)
     entries.update({"[Content_Types].xml":xml(types), "_rels/.rels":xml(rootrels),
                     "xl/workbook.xml":xml(workbook), "xl/_rels/workbook.xml.rels":xml(relationships), "xl/styles.xml":styles.encode()})
     out.parent.mkdir(parents=True, exist_ok=True)

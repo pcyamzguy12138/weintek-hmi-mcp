@@ -1,4 +1,5 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
   "id":"clean-portrait","name":"通用竖屏","schema":"weintek-template/1","adapter":"factory-windows/1",
   "layoutFrom":"clean-lab","baseFile":"template_1080x1920.cmtp","factoryVersion":"6.09.01.617",
   "sha256":"2fe7e0b37efafee29ea933faa5cb43849e770f17a86ea939455bede915350675",

@@ -1,7 +1,7 @@
 # MCP 工具参考
 <!-- Source: pcyamzguy12138/weintek-hmi-mcp -->
 
-公共版 1.12.1，共 60 个可发现工具。由实际 stdio 服务生成。
+公共版 1.12.2，共 60 个可发现工具。由实际 stdio 服务生成。
 
 日常优先使用 `hmi_engineering_pipeline`，以下为完整列表。
 

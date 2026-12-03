@@ -79,7 +79,7 @@ def run(a):
             except ValueError as exc:return blocked("input",model_advice.invalid(str(exc)),feasibility=dict(ready=False,blockers=[str(exc)]))
             if a.get("excel") and version in (xlsx_input.nt.XLSX,xlsx_input.nt.FULL_XLSX):
                 q=xlsx_input.nt.export(q,feature_tables=version==xlsx_input.nt.FULL_XLSX)
-        else:q=a["request"] if "request" in a else engine.load(a["request_path"])
+        else:q=engine.provenance.payload(a["request"]) if "request" in a else engine.load(a["request_path"])
         if not isinstance(q,dict):raise ValueError("需求必须是对象")
         submitted=q;original=q;fmt=q.get("schema")
         if __package__:from . import engineering_tables

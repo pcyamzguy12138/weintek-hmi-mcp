@@ -1,4 +1,5 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
   "schema":"weintek-project-assembly/1","项目名":"分区设备操作台","母版":"clean-lab",
   "机型":{"底板文件":"template_1920x1080.cmtp","像素宽":1920,"像素高":1080},
   "通讯":[

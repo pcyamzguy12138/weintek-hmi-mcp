@@ -1,4 +1,5 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
   "schema":"weintek-project-assembly/1","母版":"clean-lab","项目名":"演示台",
   "点位":[{"名称":"演示设定","设备":"Local HMI","地址":"300"},{"名称":"样本编号","设备":"Local HMI","地址":"301"}],
   "页面":[

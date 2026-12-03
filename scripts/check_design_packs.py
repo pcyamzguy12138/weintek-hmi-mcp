@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 from catalog import ROOT, rpc
-from portable_weintek import xlsx_input
+from portable_weintek import xlsx_input,engine
 
 
 def call(mode,**args):
@@ -54,7 +54,7 @@ def check(folder,native=False,factory=None):
             assert all("readOnlyHint" in t["annotations"] and t["_meta"]["weintek-hmi/effects"] for t in tools)
             print(f"stdio {route}: {len(tools)}/{len(full['tools'])} tools; {size(listing)}/{size(full)} UTF-8 bytes")
     for name,pages,color in (("heating",3,"#21554b"),("pumps",2,"#273e69")):
-        pack=root/name/"pack.json";q=json.loads((root/name/"input.json").read_text("utf8"))
+        pack=root/name/"pack.json";q=engine.load(root/name/"input.json")
         assert xlsx_input.read(root/name/"设备需求.xlsx")==q
         assert call("inspect-pack",pack_path=str(pack))["profile"]==q["母版"]
         xl=base/(name+".xlsx")
@@ -62,7 +62,7 @@ def check(folder,native=False,factory=None):
         assert xlsx_input.read(xl)==q
         result=call("prepare",workbook=str(xl),pack_path=str(pack),dest=str(base/name),excel=True)
         assert result["ok"],result.get("feasibility")
-        d=Path(result["reviewDir"]);canonical=json.loads((d/"需求.json").read_text("utf8"))
+        d=Path(result["reviewDir"]);canonical=engine.load(d/"需求.json")
         assert (d/"预览.html").read_text("utf8")==(root/name/"preview.html").read_text("utf8")
         assert xlsx_input.read(result["excel"])==canonical
         assert len(canonical["页面"])==pages and all("页型" not in p for p in canonical["页面"])
@@ -92,7 +92,7 @@ def check(folder,native=False,factory=None):
         alternate=root/("pumps" if name=="heating" else "heating")/"pack.json"
         swap=call("prepare",request=only,pack_path=str(alternate),dest=str(base/(name+"-swap")))
         assert swap["ok"],swap.get("feasibility")
-        new=json.loads((Path(swap["reviewDir"])/"需求.json").read_text("utf8"))
+        new=engine.load(Path(swap["reviewDir"])/"需求.json")
         assert new["点位"]==only["点位"] and new["功能需求"][0]["动作"]==drive["动作"]
         assert new["样式"]["文字色"].lower()!=color
     print("通过：两包、两种设备、可编辑 Excel、单点缺项、跨包换风格不换点位或动作。")

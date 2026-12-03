@@ -1,3 +1,4 @@
+# Source: pcyamzguy12138/weintek-hmi-mcp
 .venv/
 __pycache__/
 *.py[cod]

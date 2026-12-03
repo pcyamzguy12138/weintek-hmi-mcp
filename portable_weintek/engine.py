@@ -7,9 +7,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 if __package__:
-    from . import native,modbus,operations,layout,typed_controls,trends
+    from . import native,modbus,operations,layout,typed_controls,trends,provenance
 else:
-    import native,modbus,operations,layout,typed_controls,trends
+    import native,modbus,operations,layout,typed_controls,trends,provenance
 
 HOME=Path(__file__).resolve().parent
 SECTIONS=("页面","点位","通讯","配方","宏","报警")
@@ -21,7 +21,7 @@ def load(path):
         if len(obj)!=len(pairs):
             raise ValueError("JSON 含有重复键")
         return obj
-    return json.loads(Path(path).read_text("utf-8-sig"),object_pairs_hook=unique)
+    return provenance.payload(json.loads(Path(path).read_text("utf-8-sig"),object_pairs_hook=unique))
 
 
 def profiles():
@@ -79,7 +79,8 @@ def default_buttons(q,window,profile=None):
 
 def plan(q,p,*,origins=False,review_only=False,diagnostic=False):
     if diagnostic and not review_only:raise ValueError("诊断仅用于核对，不能写入工程")
-    keys(q,("schema","母版","项目名",*SECTIONS),("趋势","样式","机型","原生图库","地址标签","共用配置","功能需求","顶部状态栏"))
+    q=provenance.payload(q)
+    keys(q,("schema","母版","项目名",*SECTIONS),("趋势","样式","机型","原生图库","地址标签","共用配置","功能需求","顶部状态栏","来源窗口"))
     if q["schema"]!="weintek-project-assembly/1" or q["母版"]!=p["id"]:
         raise ValueError("需求版本或模板不符")
     text(q["项目名"],64)
@@ -249,6 +250,11 @@ def plan(q,p,*,origins=False,review_only=False,diagnostic=False):
         else:import order_coverage as oc
         blocked=[f"{name}：{why}" for name,status,why,_ in oc.business(q,model,ops) if status==oc.NO]
         if blocked:raise ValueError("未覆盖的功能需求："+"；".join(blocked))
+    if "来源窗口" in q:
+        name=text(q["来源窗口"],18)
+        if name not in windows:raise ValueError("来源窗口未在页面定义中声明："+name)
+        if q.get("共用配置"):raise ValueError("带有具名底层或开机配置的项目不支持来源窗口")
+        next(pg for pg in model if pg["title"]==name)["nativeTitle"]=provenance.window_name(name)
     return model,net,tables,ops
 
 

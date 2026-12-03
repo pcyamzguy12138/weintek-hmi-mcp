@@ -10,7 +10,7 @@ import tempfile
 from catalog import ROOT, CATALOG, render, rpc
 import check_windows
 import check_design_packs
-from portable_weintek import xlsx_input
+from portable_weintek import xlsx_input,engine
 
 SAMPLE = ROOT / "examples/six-zone"
 
@@ -31,7 +31,7 @@ def check(folder, native, factory):
     names = {t["name"] for t in listing["tools"]}
     expect(len(names) == 60 and "hmi_engineering_pipeline" in names, "未发现本版的 60 个工具")
     q = xlsx_input.read(SAMPLE / "工程师需求.xlsx")
-    expect(q == json.loads((SAMPLE / "request.json").read_text("utf8")), "Excel 和 JSON 不一致")
+    expect(q == engine.load(SAMPLE / "request.json"), "Excel 和 JSON 不一致")
     args = dict(mode="prepare", workbook=str(SAMPLE / "工程师需求.xlsx"), dest=str(folder / "baseline"))
     _, reply = rpc("tools/call", dict(name="hmi_engineering_pipeline", arguments=args))
     base = json.loads(reply["content"][0]["text"])
@@ -63,6 +63,8 @@ def check(folder, native, factory):
     check_design_packs.check(folder, native, factory)
     import check_console_pack
     check_console_pack.check()
+    import check_public_origins
+    check_public_origins.check(ROOT)
     import check_local_controls
     check_local_controls.check(folder/'local-assets')
     import check_engineer_workflow

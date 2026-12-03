@@ -1,4 +1,6 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
+  "来源窗口": "I/O 监视",
   "schema": "weintek-project-assembly/1",
   "母版": "clean-lab",
   "项目名": "八区加热台",

@@ -59,9 +59,10 @@ def prepare(project,index,index_sha,source_window,target_window,object_id,rect,t
     pages={}
     for page in view["pages"]:
         records=[data[spans[(page["title"],o["key"])][0]:sum(spans[(page["title"],o["key"])])] for o in page["objects"]]
-        marker=native.string(page["title"])+native.P(*view["canvas"])
+        label=idx.get("nativeTitles",{}).get(page["title"],page["title"])
+        marker=native.string(label)+native.P(*view["canvas"])
         if data.count(marker)!=1:raise ValueError("Managed page marker is not unique")
-        start=data.index(marker);count_at=start+len(native.string(page["title"]))+profile["native"]["headBytes"]
+        start=data.index(marker);count_at=start+len(native.string(label))+profile["native"]["headBytes"]
         descriptor=profile["native"]["descriptorBytes"]
         pages[page["id"]]=dict(title=page["title"],marker=marker,head=data[start:count_at],
             descriptor=data[count_at+4:count_at+4+descriptor],records=records)

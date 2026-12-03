@@ -1,3 +1,4 @@
+// Source: pcyamzguy12138/weintek-hmi-mcp
 if(o.reviewOnly && o.states){
  const current=val(),i=o.states.findIndex(s=>s.value===current),state=o.states[i];
  const isSwitch=k==='多态开关';

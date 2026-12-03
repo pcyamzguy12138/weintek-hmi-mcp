@@ -207,14 +207,15 @@ def message(req):
     if method=="initialize":
         out["result"]={"protocolVersion":"2024-11-05","capabilities":{"tools":{}},
                        "instructions":"新建、修改或检查工程先用 hmi_engineering_pipeline(mode=guide, route=new/change/check)。工程包仅从显式路径加载，确认后生成副本。",
-                       "serverInfo":{"name":"portable-weintek","version":"1.12.1"}}
+                       "serverInfo":{"name":"portable-weintek","version":"1.12.2"}}
     elif method=="ping":
         out["result"]={}
     elif method=="tools/list":
         out["result"]={"tools":engineering_routes.visible(TOOLS)}
     elif method=="tools/call":
         try:
-            name=req["params"]["name"];args=req["params"].get("arguments",{})
+            name=req["params"]["name"];args=engine.provenance.payload(req["params"].get("arguments",{}))
+            if "request" in args:args={**args,"request":engine.provenance.payload(args["request"])}
             if name not in {t["name"] for t in engineering_routes.visible(TOOLS)}:raise ValueError("工具未注册到本会话："+str(name))
             if name=="hmi_assemble_project":
                 result=assembly.Assembler().build(args)

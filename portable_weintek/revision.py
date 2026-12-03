@@ -7,9 +7,9 @@ import struct
 from tempfile import TemporaryDirectory
 
 if __package__:
-    from . import native,layout
+    from . import native,layout,provenance
 else:
-    import native,layout
+    import native,layout,provenance
 
 
 def digest(b):return hashlib.sha256(b).hexdigest()
@@ -28,7 +28,8 @@ def index(blob,proof,canvas):
                 start=rec[:8].hex(),sha=digest(rec),rectOffset=at)
             if "origin" in obj:entries[obj["key"]]["origin"]=obj["origin"]
         pages[page["title"]]=entries
-    return dict(schema="weintek-generated-layout/1",sourceSha256=digest(blob),header=header.hex(),canvas=canvas,pages=pages)
+    names={p["title"]:p["nativeTitle"] for p,_,_ in proof if "nativeTitle" in p}
+    return provenance.marked(dict(schema="weintek-generated-layout/1",sourceSha256=digest(blob),header=header.hex(),canvas=canvas,pages=pages,**({'nativeTitles':names} if names else {})))
 
 
 def move(args):
@@ -48,7 +49,7 @@ def move(args):
         if k!=name and max(a,rect[0])<min(c,rect[2]) and max(b,rect[1])<min(d,rect[3]):
             raise ValueError("目标矩形与登记控件重叠："+k)
     def pagepos(title):
-        sig=native.string(title)+native.P(w,h)
+        sig=native.string(idx.get("nativeTitles",{}).get(title,title))+native.P(w,h)
         if data.count(sig)!=1:raise ValueError("窗口名称或尺寸已变化，请重新生成索引："+title)
         return data.index(sig)
     start=pagepos(win)

@@ -218,7 +218,7 @@ def render(raw,profile,model,tables,net,ops=None):
         raise ValueError("起始页或相邻空窗口不符")
     pages,expected=[],[]
     for j,page in enumerate(model):
-        title=string(page["title"])
+        title=string(page.get("nativeTitle",page["title"]))
         h=bytearray(head)
         if j:
             key=layout["layerGuidOffset"]

@@ -158,7 +158,7 @@ def records(project,index=None):
     if not 1<=len(idx["pages"])<=prof["maxPages"]:raise ValueError("窗口数不符")
     prev=None;art_groups=None
     for no,(title,items) in zip(native.window_ids(prof,len(idx["pages"])),idx["pages"].items(),strict=True):
-        mark=native.string(title);pos=modbus.unique(b,mark+native.P(*canvas))
+        mark=native.string(idx.get("nativeTitles",{}).get(title,title));pos=modbus.unique(b,mark+native.P(*canvas))
         ext=fmt.get("extension")
         if ext and no==ext["firstId"]:prev=native.extension_flag(b,ext)
         if prev is not None and (pos!=prev+4 or b[prev:pos]!=native.P(1)):raise ValueError("窗口槽不在母版登记的位置")

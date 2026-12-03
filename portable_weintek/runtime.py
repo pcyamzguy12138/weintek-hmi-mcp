@@ -40,6 +40,9 @@ def _load_layout(path):
         return result
     value = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_pairs,
                        parse_constant=lambda s: (_ for _ in ()).throw(ValueError("non-finite layout number")))
+    if __package__:from . import provenance
+    else:import provenance
+    value=provenance.payload(value)
     if not isinstance(value, dict) or value.get("schema") != "weintek-review/1.3":
         raise ValueError("supported layout schema is weintek-review/1.3")
     if "sixPageLocalDemo" in value:

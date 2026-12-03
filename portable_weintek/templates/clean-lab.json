@@ -1,4 +1,5 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
   "id":"clean-lab","name":"通用演示台","schema":"weintek-template/1","adapter":"factory-windows/1",
   "baseFile":"template_1920x1080.cmtp","factoryVersion":"6.09.01.617",
   "sha256":"4a6f1a02562144916216e4f88c594eff9619bce0f8b6ab021b096a86741896d7",

@@ -111,7 +111,7 @@ def export(args):
     with TemporaryDirectory(dir=out.parent) as tmp:
         d=Path(tmp)/"review";d.mkdir()
         for name,obj in (("需求.json",q),("布局.json",design),("核对版本.json",{"sha256":pin})):
-            (d/name).write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding="utf8")
+            (d/name).write_text(json.dumps(engine.provenance.marked(obj),ensure_ascii=False,indent=2),encoding="utf8")
         (d/"预览.html").write_text(html(design),encoding="utf8")
         if args.get("excel"):
             if __package__:from . import intake

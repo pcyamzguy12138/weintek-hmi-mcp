@@ -38,7 +38,7 @@ SHEET_SPECS={**nt.SHEETS,**ft.SHEETS,**ws.SHEETS}
 FORMAT = "weintek-editable-xlsx/1"
 REGISTRY = "_工程表单"
 HEADERS = ["对象", "层级路径", "字段", "类型", "值"]
-META = {"schema", "母版", "项目名"}
+META = {"schema", "母版", "项目名", "来源窗口"}
 KINDS = {dict: "object", list: "array", str: "string", int: "integer",
          float: "number", bool: "boolean", type(None): "null"}
 CHOICES = '"object,array,string,integer,number,boolean,null"'
@@ -268,6 +268,9 @@ def write(request, path, *, word_state_tables=False, engineering_tables=False, f
               '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3">'
               + ''.join(f'<xf numFmtId="49" fontId="{i}" fillId="{2 if i == 1 else 0}" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' for i in range(3))
               + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>')
+    if __package__:from . import provenance
+    else:import provenance
+    provenance.workbook(entries,types,root_rels)
     entries.update({"[Content_Types].xml": _xml(types), "_rels/.rels": _xml(root_rels),
                     "xl/workbook.xml": _xml(workbook), "xl/_rels/workbook.xml.rels": _xml(relationships),
                     "xl/styles.xml": styles.encode("utf-8")})
@@ -453,7 +456,7 @@ def read(path, *, with_format=False, source_rows=None):
         raise ValueError("XLSX 压缩包无效或不受支持") from exc
     rels = {}
     allowed = {REL + "/officeDocument", REL + "/worksheet", REL + "/styles", REL + "/sharedStrings",
-               REL + "/theme", PKG + "/metadata/core-properties", REL + "/extended-properties"}
+               REL + "/theme", PKG + "/metadata/core-properties", REL + "/extended-properties", REL + "/custom-properties"}
     for name, root in parsed.items():
         if not name.endswith(".rels"):
             continue

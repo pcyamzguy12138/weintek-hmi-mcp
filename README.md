@@ -11,7 +11,7 @@
 
 [下载仓库后打开六页 HTML 预览](examples/six-zone/preview.html)，可直接体验配方应用和换页，不需要 EasyBuilder Pro。六页只是示例，不是项目限制。
 
-**发布范围：** GitHub 提供源码、工程师 Excel、JSON 需求和 HTML 预览，不提供 CMTP、CXOB 或厂商控件二进制。生成报警事件列表和实时趋势图时，请先[从本机示例导入对应控件](docs/local-controls.md)。
+**直接用 EBPro 打开：** [六页操作台 CMTP](https://github.com/pcyamzguy12138/weintek-hmi-mcp/releases/download/v1.12.2/six-zone-cmtp-1.12.2.zip) · [四页 I/O 监视台 CMTP](https://github.com/pcyamzguy12138/weintek-hmi-mcp/releases/download/v1.12.2/heating-console-cmtp-1.12.2.zip)。解压后打开 `Demo.cmtp`，查看和编辑不需要 Python。两个成品仅放在 Release；源码仓库不含 CMTP，任何公开包都不含 CXOB 或厂商控件原型。从需求重建报警列表或趋势图需要[准备本机资源](docs/local-controls.md)。
 
 [工程师填什么](#工程师填什么) · [从需求到交付](#从需求到交付) · [工具怎样分工](#工具怎样分工) · [换成自己的设备](#换成自己的设备)
 

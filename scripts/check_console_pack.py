@@ -15,6 +15,7 @@ def check():
     assert review.html(design)==(d/"preview.html").read_text("utf8")
     rows=q["页面"][-1]["行"][:2];q["项目名"]="输送站"
     q["页面"]=[dict(窗口="现场信号",标题="现场信号",页型="I/O监视",行=rows)]
+    q["来源窗口"]="现场信号"
     pins=sorted(q["点位"][-2:],key=lambda r:r["权限"]!="只读")
     assert all(x["类型"]=="BOOL" for x in pins)
     for i,(r,p) in enumerate(zip(rows,pins,strict=True)):

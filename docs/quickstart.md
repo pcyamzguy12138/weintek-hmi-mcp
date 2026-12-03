@@ -3,6 +3,8 @@
 
 所有命令在**仓库根目录**的 PowerShell 中执行。准备环境：Python 3.10 或更新。使用已有 HTML 不需 Python；导入 Excel 和生成预览不需打开 EasyBuilder Pro。生成 CMTP 需要匹配的厂家工程底板。
 
+只想打开成品：到[示例下载](https://github.com/pcyamzguy12138/weintek-hmi-mcp/releases/tag/v1.12.2)选择六页或四页的 `*-cmtp-1.12.2.zip`，解压后用 EBPro 打开 `Demo.cmtp`。不必先安装 MCP 或准备原型。要看浏览器预览，双击同包 `preview.html`。
+
 ## 从自己的设备开始
 
 有现成的公司页型或风格时，见[工程包示例](design-packs.md)：同一套 MCP 可选择外部包，输入设备点表展开，地址缺失时给出缺项。没有工程包时继续使用下面的普通流程。

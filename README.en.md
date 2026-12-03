@@ -11,7 +11,7 @@
 
 [Open the six-page HTML preview](examples/six-zone/preview.html) after downloading the repository to try recipe selection and navigation without EBPro. Six pages are an example, not a limit.
 
-**Distribution:** source, Excel workbooks, JSON requests and HTML previews only. No CMTP, CXOB or vendor control binaries are shipped. To build native alarm lists or trend charts, [register compatible controls from a local EBPro sample](docs/local-controls.md).
+**Open in EasyBuilder Pro:** download the [six-page console CMTP](https://github.com/pcyamzguy12138/weintek-hmi-mcp/releases/download/v1.12.2/six-zone-cmtp-1.12.2.zip) or the [four-screen I/O console CMTP](https://github.com/pcyamzguy12138/weintek-hmi-mcp/releases/download/v1.12.2/heating-console-cmtp-1.12.2.zip). Extract and open `Demo.cmtp`; Python is not required to edit it. CMTP examples are Release assets only. No CXOB or standalone vendor control binaries are distributed. To rebuild native alarm lists or charts from Excel, [prepare local controls](docs/local-controls.md).
 
 [What to specify](#what-to-specify) · [From request to delivery](#from-request-to-delivery) · [Tool groups](#tool-groups) · [Adapt it to your machine](#adapt-it-to-your-machine)
 

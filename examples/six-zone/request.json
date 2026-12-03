@@ -1,4 +1,6 @@
 {
+  "_generator": "pcyamzguy12138/weintek-hmi-mcp",
+  "来源窗口": "温区操作",
   "schema": "weintek-project-assembly/1",
   "母版": "clean-lab",
   "项目名": "六区工艺操作台",
