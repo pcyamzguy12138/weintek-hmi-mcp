@@ -1,0 +1,26 @@
+{
+  "project":"独立生成示例/Demo.cmtp",
+  "runtime":"独立生成示例/Demo.cxob",
+  "compile_receipt":"独立生成示例/compile.json",
+  "mode":"model",
+  "cases":[
+    {
+      "inputs":{"ZoneMeter/3x/31":190},
+      "steps":[{"macro":"BenchPreset","expectedWrites":{"BenchPLC/4x/101":60}}]
+    },
+    {
+      "inputs":{"ZoneMeter/3x/31":200},
+      "steps":[{"macro":"BenchPreset","expectedWrites":{}}]
+    },
+    {
+      "inputs":{"Local HMI/LW/7999":2,"BenchPLC/4x/110":1,"BenchPLC/4x/112":1},
+      "streams":{"BenchPLC/4x/111":[1,2]},
+      "steps":[
+        {"macro":"RecipeUI1Preview","expectedWrites":{"Local HMI/LW/7998":2,"Local HMI/LW/7997":120}},
+        {"macro":"RecipeUI1Apply","expectedWrites":{"Local HMI/LW/7995":1,"Local HMI/LW/7996":2,"BenchPLC/4x/101":120,"BenchPLC/4x/110":2}},
+        {"macro":"RecipeUI1Receipt","expectedWrites":{"Local HMI/LW/7995":2}}
+      ],
+      "expected":{"BenchPLC/4x/101":120,"Local HMI/LW/7995":2}
+    }
+  ]
+}

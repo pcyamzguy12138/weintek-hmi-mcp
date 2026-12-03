@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="pcyamzguy12138/weintek-hmi-mcp">
+<title>__TITLE__ · 操作台预览</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#e2e9e7;color:#213a3e;font-family:"Microsoft YaHei","Segoe UI",sans-serif}
+#screen{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--zoom,1));overflow:hidden;background:#f3f6f5}
+.obj{position:absolute;display:flex;align-items:center;line-height:1.15;letter-spacing:0;white-space:nowrap;margin:0;padding:0;border:0;font:inherit;color:inherit;background:none}
+.shape,.line{pointer-events:none}.device{font-weight:600;font-size:26px;color:#f1f7f6}.sub,.meta{font-size:17px;color:#b7ccce}.metaValue,.clock{font-size:24px;color:#edf7f4}.clock,.read,.input,.detail{font-variant-numeric:tabular-nums}
+.breadcrumb{font-size:23px;font-weight:550;padding-left:5px}.section{font-size:30px;font-weight:650}.head{color:#4c6466;font-size:22px;font-weight:600}
+.row{font-size:27px;font-weight:550}.detail{font-size:24px;color:#516c6d}.read{font-size:30px;font-weight:600}
+.monitorLabel{font-size:22px;color:#506765}
+.ioGroup{font-size:25px;font-weight:650;color:#20473f}.ioCol,.ioNote{font-size:20px;color:#526a65}
+.ioNote,.ioBit,.ioValue{justify-content:flex-end}.ioName{font-size:24px}.ioAddress{font:23px Consolas,monospace;color:#375954}
+.ioValue,.ioBit{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;gap:10px}
+.ioValue span{font-size:19px;font-weight:400;color:#526a65}.ioBit{color:#526765}
+.ioBit::before{content:"";width:13px;height:13px;border:2px solid #81948f;border-radius:50%}
+.ioBit.on{color:#14705d}.ioBit.on::before{background:#168166;border-color:#168166}
+.read.actual,.read.target{align-items:baseline;align-content:center;flex-wrap:wrap;column-gap:10px}
+.read.actual{font-size:64px;font-weight:600}.read.target{justify-content:flex-end;font-size:28px}
+.read .unit{font-size:22px;font-weight:400;color:#506765}.read.target .unit{font-size:20px}
+.input,.jog,.toggle{border-radius:3px;border:2px solid #90afaa;background:#f7faf9;justify-content:center;font-size:27px;font-weight:600}
+.input{text-align:center;color:#184c46;outline-offset:2px;appearance:textfield}.input::-webkit-inner-spin-button{appearance:none}
+.input:focus{border-color:#148270;background:white}.input:invalid{border-color:#a54a39}
+.jog,.toggle{cursor:pointer;color:#185d56;background:#e5f0eb;touch-action:none;user-select:none}
+.jog:hover,.toggle:hover{background:#d4e7df}.jog[aria-pressed=true],.toggle[aria-pressed=true]{background:#155955;color:#fff}
+.lamp{gap:14px;font-size:25px;color:#475e60}.lamp:before{content:"";width:15px;height:15px;border-radius:50%;background:#94a6a7}
+.nav{font-size:26px;color:#d3e5e2;justify-content:center;font-weight:550;cursor:pointer}.nav:hover:not([aria-current]){background:#304d50}.nav[aria-current]{color:white;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #4ab29a;outline-offset:2px}
+</style></head><body>
+<main id="screen" aria-label="__TITLE__"></main>
+<script id="data" type="application/json">__SCENE_DATA__</script>
+<script>
+(()=>{
+const design=JSON.parse(document.querySelector('#data').textContent), screen=document.querySelector('#screen');
+const memory=new Map(),pressed=new Set();
+function get(o){return memory.get(o.point)??0}
+function release(){for(const btn of pressed)btn.releaseCommand();pressed.clear()}
+function jog(el,o){
+  function set(on){memory.set(o.point,on?1:0);el.setAttribute('aria-pressed',String(on));if(on)pressed.add(el);else pressed.delete(el)}
+  el.releaseCommand=()=>set(false);set(false);
+  el.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);set(true)};
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=el.releaseCommand;
+  el.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(true)}};
+  el.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(false)}};
+  el.onblur=el.releaseCommand;
+}
+function time(){const el=screen.querySelector('.clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false})}
+function draw(){
+  release(); const page=design.pages.find(x=>String(x.id)===location.hash.slice(1))||design.pages[0];
+  screen.dataset.page=page.title;screen.replaceChildren();
+  for(const o of page.objects){
+    const action=['nav','jog','toggle'].includes(o.role);
+    const el=document.createElement(o.role==='input'?'input':action?'button':'div');
+    el.className='obj '+o.role;el.dataset.key=o.key;const [x,y,r,b]=o.rect;
+    Object.assign(el.style,{left:x+'px',top:y+'px',width:r-x+'px',height:b-y+'px'});
+    if(o.point){el.dataset.point=o.point;el.title=o.point+' · '+o.area+'-'+o.address}
+    el.textContent=o.text;
+    if(o.role==='shape'){el.style.background=o.fill;el.setAttribute('aria-hidden','true')}
+    if(o.role==='line'){
+      const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),line=document.createElementNS(ns,'line');
+      svg.setAttribute('width',r-x);svg.setAttribute('height',b-y);svg.style.overflow='visible';el.setAttribute('aria-hidden','true');
+      for(const [k,v] of Object.entries({x1:0,y1:0,x2:r-x,y2:b-y,stroke:o.stroke,'stroke-width':o.width}))line.setAttribute(k,v);
+      svg.append(line);el.append(svg);
+    }
+    if(o.role==='input'){
+      el.type='number';el.required=true;el.setAttribute('aria-label',o.point);[el.min,el.max]=o.limits;el.step=10**(-o.decimals);el.value=get(o);
+      el.oninput=()=>el.setAttribute('aria-invalid',String(!el.validity.valid));
+      el.onchange=()=>{if(el.validity.valid){memory.set(o.point,el.valueAsNumber);el.removeAttribute('aria-invalid')}
+        else{el.value=get(o);el.removeAttribute('aria-invalid')}};
+      el.onkeydown=e=>{if(e.key==='Escape'){el.value=get(o);el.blur()} else if(e.key==='Enter')el.blur()};
+    }
+    if(o.role==='read'){
+      el.textContent=get(o).toFixed(o.decimals||0);
+      if(o.variant){el.classList.add(o.variant);const unit=document.createElement('span');unit.className='unit';
+        unit.textContent=o.unit;el.append(unit);el.setAttribute('aria-label',o.point+' '+get(o)+' '+o.unit)}
+    }
+    if(o.role==='ioValue'){
+      el.textContent=get(o).toFixed(o.decimals||0);const unit=document.createElement('span');
+      unit.textContent=o.unit;el.append(unit);el.setAttribute('aria-label',o.signal+' '+get(o)+' '+o.unit)
+    }
+    if(o.role==='ioBit'){
+      const on=Boolean(get(o));el.textContent=on?'ON':'OFF';el.classList.toggle('on',on);
+      el.setAttribute('aria-label',o.signal+' '+el.textContent)
+    }
+    if(o.role==='lamp')el.textContent=get(o)?'● 运行':'○ 停止';
+    if(o.role==='jog'){el.textContent='点动';el.setAttribute('aria-label',o.point+' · 点动');jog(el,o)}
+    if(o.role==='toggle'){const refresh=()=>{el.setAttribute('aria-pressed',String(Boolean(get(o))));el.textContent=get(o)?'命令 ON':'命令 OFF'};
+      refresh();el.onclick=()=>{memory.set(o.point,1-get(o));refresh()}}
+    if(o.role==='nav'){if(o.active){el.setAttribute('aria-current','page')}else el.onclick=()=>{location.hash=String(o.target)}}
+    screen.append(el);
+  }
+  time();
+}
+function fit(){document.documentElement.style.setProperty('--zoom',Math.min(innerWidth/1920,innerHeight/1080))}
+window.addEventListener('resize',fit);window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+window.addEventListener('hashchange',draw);fit();draw();setInterval(time,1000);
+})();
+</script></body></html>

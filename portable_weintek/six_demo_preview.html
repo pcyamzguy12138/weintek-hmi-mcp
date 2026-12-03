@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>六区工艺操作台</title><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{font:24px "Microsoft YaHei","Segoe UI",sans-serif;background:#1a3032;color:#213a3e}
+#screen{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--zoom));overflow:hidden}
+.obj{position:absolute;display:flex;align-items:center;padding:0 16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0}.shape{pointer-events:none;padding:0}
+.title{font-weight:650;font-size:32px;color:white}.topnote{position:absolute;right:48px;top:25px;color:#c2ded7;font-size:22px;pointer-events:none}
+.station{padding:0 4px;font-style:italic;font-variant-numeric:tabular-nums}.station.value,.station.status{padding-left:10px;font-style:normal}.station.status.active{color:#ffbba5!important}.station.link{font-style:normal}.station.link:hover{background:#365357!important}
+.text,.lamp,.read{border-bottom:1px solid #d8e4e1}.text{font-weight:550}.head{color:#4c6466;font-size:21px;font-weight:650}
+.section{font-weight:650;font-size:29px;padding-left:18px;border-bottom:1px solid #d3dfdc}.section:before{content:"";position:absolute;left:0;background:#148270;height:23px;width:5px}
+button,input{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #12877d;outline-offset:2px}
+.nav{justify-content:center;border:0;border-radius:0;background:#243e41;color:#d3dfde;font-size:25px;font-weight:550}.nav.current{background:#155955;color:white}
+.action,.entry{justify-content:center;background:#f3f8f6;border:1px solid #90afaa;border-radius:3px;font-weight:600}.action:hover{background:#e1f0e9}.action[aria-pressed=true]{background:#18695b;color:#fff}
+.entry{width:100%;height:100%;font-variant-numeric:tabular-nums;text-align:center;cursor:text}.entry.bad{border-color:#a54a39}
+.edit{padding:0}.read{font:600 29px "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}.lamp{gap:12px;font-size:22px}.lamp:before{content:"";width:13px;height:13px;border-radius:50%;background:#9cadae}.lamp.on{color:#11725f}.lamp.on:before{background:#13896c}.lamp.alert{color:#ad4b32}.lamp.alert:before{background:#bc5638}
+.events,.plot{display:block;border:1px solid #ccdad6;background:#fafcfb;padding:0;white-space:normal}.events table{border-collapse:collapse;width:100%;font-size:23px}.events th,.events td{padding:10px 25px;text-align:left;border-bottom:1px solid #dce5e1}.events th{background:#eaf1ee;color:#49655e}.empty{color:#617975;text-align:center!important;padding:38px!important}
+.plot svg{width:100%;height:100%;display:block}.toast{position:absolute;right:92px;bottom:114px;pointer-events:none;background:#214640;color:white;padding:8px 16px;border-radius:3px;font-size:19px}.toast:empty{display:none}
+</style></head><body><main id="screen" aria-label="六区工艺操作台"></main>
+<script>
+(()=>{'use strict';
+const {order:q,design:d}=/*__DEMO__*/;
+const hasBar=d.pages[0].objects.some(o=>o.key==='状态栏.设备');
+const board=document.querySelector('#screen'),points=new Map(q.点位.map(p=>[p.名称,p])),macros=new Map(q.宏.map(m=>[m.名称,m]));
+const mem=new Map(),shown=new Map(),reg=new Map(),alarm=new Map(),events=[],samples=[];let current=d.pages[0].id,lastMessage='',timeout;
+const get=k=>mem.get(k)??0;
+const fmtTime=()=>new Date().toLocaleTimeString('zh-CN',{hour12:false});
+function log(name,state){events.unshift({time:fmtTime(),name,state});if(events.length>120)events.pop()}
+function observe(){for(const a of q.报警){const raw=get(a.点位),on=a.条件==='>'?raw>a.阈值:a.条件==='<'?raw<a.阈值:raw===a.阈值;
+ const prev=alarm.get(a.名称)||{on:false,ack:false};if(on!==prev.on){log(a.文本,on?'触发':'复归');alarm.set(a.名称,{on,ack:false})}}}
+function message(t){lastMessage=t;clearTimeout(timeout);const el=board.querySelector('.toast');if(el)el.textContent=t;timeout=setTimeout(()=>{lastMessage='';const x=board.querySelector('.toast');if(x)x.textContent=''},3200)}
+function within(k,v){const p=points.get(k);return !!p&&Number.isInteger(v)&&v>=(p.下限??0)&&v<=(p.上限??(p.类型==='BOOL'?1:65535))}
+function exec(name){
+ if(name==='RecipeUIAckEvents'){let changed=0;for(const a of q.报警){const s=alarm.get(a.名称);if(s?.on&&!s.ack){s.ack=true;changed++;log(a.文本,'已确认')}}return changed?'已确认当前报警':'无待确认的活动报警'}
+ const match=/^RecipeUI(\d+)(Preview|Apply)$/.exec(name);
+ if(match){const rec=q.配方[Number(match[1])-1],k=rec.表名,idx=get(k+'.选择'),row=rec.记录[idx-1];
+   if(match[2]==='Preview'){shown.delete(k);mem.set(k+'.已预览',0);if(!row)return '请选择有效记录号';
+     const vals={...row};reg.set(k,vals);shown.set(k,idx);mem.set(k+'.已预览',idx);for(const [f,v] of Object.entries(vals))mem.set(k+'.'+f,v);return '已预览记录 '+idx}
+   if(!row||shown.get(k)!==idx)return '请先预览当前记录，再应用';
+   const targets=rec.应用映射.map(m=>[m.目标点,reg.get(k)[m.字段]]);if(targets.some(([k,v])=>!within(k,v)))return '字段超出范围，未应用';
+   for(const [key,v] of targets)mem.set(key,v);mem.set(k+'.生效',idx);observe();return '已应用记录 '+idx
+ }
+ const m=macros.get(name);if(!m)throw Error('未实现的宏：'+name);
+ if(m.条件)throw Error('本演示未配置条件宏');
+ const writes=m.动作.map(a=>[a.目标点,a.动作==='复制点位'?get(a.来源点):a.值]);
+ if(writes.some(([k,v])=>!within(k,v)))return '超出范围，未写入';
+ for(const [k,v] of writes)mem.set(k,v);observe();return '已执行'
+}
+function pos(el,o){const [x,y,r,b]=o.rect;Object.assign(el.style,{left:x+'px',top:y+'px',width:r-x+'px',height:b-y+'px'});el.dataset.key=o.key;if(o.point)el.dataset.point=o.point}
+function chart(el){const vals=samples.slice(-60),W=1600,H=260,left=68,top=27,bottom=226;
+ const lines=[0,50,100,150,200,250].map(v=>{const y=bottom-v/250*(bottom-top);return '<path d="M68 '+y+'H1570" stroke="#dae4df"/><text x="52" y="'+(y+6)+'" text-anchor="end" fill="#718781" font-size="18">'+v+'</text>'}).join('');
+ const ticks=vals.map((v,i)=>(left+i*(1502/59)).toFixed(1)+','+(bottom-Math.max(0,Math.min(250,v))/250*(bottom-top)).toFixed(1)).join(' ');
+ el.innerHTML='<svg role="img" aria-label="一区实际温度，最近六十秒" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><text x="18" y="22" fill="#386158" font-size="18">°C</text>'+lines+'<polyline fill="none" stroke="#15896b" stroke-width="3" points="'+ticks+'"/><text x="1492" y="250" fill="#627b72" font-size="16">60 秒</text></svg>'}
+function clock(){const now=new Date(),parts={时:now.getHours(),分:now.getMinutes(),秒:now.getSeconds()};for(const el of board.querySelectorAll('[data-clock]'))el.textContent=String(parts[el.dataset.clock]).padStart(2,'0')}
+function draw(){
+ const p=d.pages.find(x=>x.id===current);board.replaceChildren();
+ for(const o of p.objects){
+  const k=o.kind,nav=k==='换页'||o.key==='当前页',action=k==='执行宏'||k==='切换';
+  const el=document.createElement(nav&&k==='换页'||action?'button':'div');pos(el,o);el.className='obj';board.append(el);
+  const st=o.style||{};
+  if(st.字号)el.style.fontSize=(st.字号*4/3)+'px';
+  if(st.文字色)el.style.color=st.文字色;
+  if(st.文字对齐==='居中')el.style.justifyContent='center';
+  if(st.按钮底图==='无'){el.style.background='transparent';el.style.border='0'}
+  if(o.drawing){el.classList.add('shape');el.style.background=o.drawing.fill||'transparent';if(k==='直线'){const w=o.rect[2]-o.rect[0]-1,h=o.rect[3]-o.rect[1]-1;el.style.overflow='visible';el.innerHTML='<svg width="'+(w+1)+'" height="'+(h+1)+'" style="overflow:visible"><line x1="0" y1="'+(o.drawing.up?h:0)+'" x2="'+w+'" y2="'+(o.drawing.up?0:h)+'" stroke="'+o.drawing.stroke+'" stroke-width="'+o.drawing.width+'"/></svg>'}else if(o.drawing.width)el.style.border=o.drawing.width+'px solid '+o.drawing.stroke;continue}
+  if(o.key.startsWith('状态栏.')){el.classList.add('station');
+    if(k==='数显'){el.classList.add('value');if(o.key.startsWith('状态栏.时钟'))el.dataset.clock=o.key.slice(-1);else el.textContent=get(o.point)}
+    else if(k==='指示灯'){const on=!!alarm.get(o.point)?.on;el.classList.add('status');el.classList.toggle('active',on);el.textContent=on?'报警':'正常'}
+    else{el.textContent=o.text;if(k==='换页'){el.classList.add('link');el.onclick=()=>{current=o.target;lastMessage='';draw()}}}continue}
+  if(nav){el.classList.add('nav');el.textContent=o.text;if(o.target===current||o.key==='当前页'){el.classList.add('current');el.setAttribute('aria-current','page')}
+    if(k==='换页')el.onclick=()=>{current=o.target;lastMessage='';draw()};continue}
+  if(o.key==='标题'){el.classList.add('title');el.textContent=o.text;continue}
+  if(k==='文本'){el.classList.add(o.key.endsWith('.标题')||o.text==='当前工况'?'section':/\.列\d+\./.test(o.key)?'head':'text');el.textContent=o.text;continue}
+  if(k==='数值输入'){el.classList.add('edit');const input=document.createElement('input');input.className='entry';input.type='number';input.min=o.limits[0];input.max=o.limits[1];input.step=1;input.value=get(o.point);input.setAttribute('aria-label',o.point);el.append(input);
+    const commit=()=>{const v=input.valueAsNumber;if(!Number.isInteger(v)||!input.checkValidity()){input.value=get(o.point);message('输入范围：'+input.min+' 至 '+input.max);return}mem.set(o.point,v);observe()};
+    input.onchange=commit;input.onkeydown=e=>{if(e.key==='Enter')input.blur();if(e.key==='Escape'){input.value=get(o.point);input.blur()}};continue}
+  if(k==='数显'){el.classList.add('read');el.textContent=Number(get(o.point)).toFixed(o.decimals||0);continue}
+  if(k==='指示灯'){const on=o.alarm?!!alarm.get(o.point)?.on:!!get(o.point);el.classList.add('lamp');if(on)el.classList.add(o.alarm?'alert':'on');
+    el.textContent=o.alarm?(on?(alarm.get(o.point).ack?'报警 · 已确认':'报警 · 未确认'):'正常'):o.point.endsWith('反馈')?(on?'运行':'停止'):(on?'ON':'OFF');continue}
+  if(action){el.classList.add('action');el.textContent=o.text;
+    if(k==='切换'){el.setAttribute('aria-pressed',String(!!get(o.point)));el.textContent='命令 '+(get(o.point)?'ON':'OFF');el.onclick=()=>{mem.set(o.point,1-get(o.point));draw()}}
+    else el.onclick=()=>{const feedback=exec(d.macros[o.macro].name);draw();message(feedback)};continue}
+  if(k==='事件列表'){el.classList.add('events');const table=document.createElement('table');el.append(table);table.innerHTML='<thead><tr><th>时间</th><th>事件</th><th>状态</th></tr></thead><tbody></tbody>';
+    const body=table.tBodies[0];for(const e of events.slice(0,7)){const tr=body.insertRow();for(const s of [e.time,e.name,e.state])tr.insertCell().textContent=s}
+    if(!events.length){const c=body.insertRow().insertCell();c.className='empty';c.colSpan=3;c.textContent='暂无事件'}continue}
+  if(k==='趋势图'){el.classList.add('plot');chart(el);continue}throw Error('预览未支持 '+k)
+ }
+ if(!hasBar){const note=document.createElement('span');note.className='topnote';note.textContent='本机演示　/　'+String(d.pages.indexOf(p)+1).padStart(2,'0')+' · 06';board.append(note)}else clock();
+ const toast=document.createElement('output');toast.className='toast';toast.setAttribute('aria-live','polite');toast.textContent=lastMessage;board.append(toast);
+}
+function fit(){document.documentElement.style.setProperty('--zoom',Math.min(innerWidth/d.canvas[0],innerHeight/d.canvas[1]))}
+addEventListener('resize',fit);fit();observe();samples.push(0);draw();
+if(hasBar)setInterval(clock,1000);
+setInterval(()=>{samples.push(get(q.趋势[0].点位));if(samples.length>60)samples.shift();const c=board.querySelector('.plot');if(c)chart(c)},q.趋势[0].周期秒*1000);
+})();
+</script></body></html>

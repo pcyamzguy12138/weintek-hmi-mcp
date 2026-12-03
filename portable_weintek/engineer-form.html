@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工程师需求表</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Microsoft YaHei",sans-serif;color:#223a41;background:#fff}header{padding:10px 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #b9cbd0;flex-wrap:wrap}h1{font-size:20px;margin:0;margin-right:auto}button,select,input{font:inherit;color:inherit}button,select{background:#edf3f3;padding:4px 9px;border:1px solid #afc3c6;cursor:pointer;border-radius:3px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #006f74}main{max-width:1150px;margin:auto;padding:16px}nav{display:flex;flex-wrap:wrap;gap:3px;padding:8px 14px;background:#eff4f3}nav button{border-color:transparent;background:transparent}nav button[aria-current]{background:#176a70;color:white}label{display:block;font-size:13px;color:#50676b}input{display:block;border:1px solid #bdced0;border-radius:2px;padding:4px 6px;width:100%;min-width:0}fieldset{margin:0;border:0;padding:0;min-width:0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px}.row{border-bottom:1px solid #cddbdd;padding:9px 0}.top{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.top strong{margin-right:auto}.array{grid-column:1/-1;margin:4px 0}.array>.array{margin-left:12px}summary{cursor:pointer;color:#1f6468}details .array{border-left:2px solid #c4d8d9;padding-left:12px}#save{background:#176a70;color:#fff}button.remove{color:#884b43}output{color:#8e3528}@media(max-width:540px){main{padding:8px}header{padding:8px}h1{font-size:17px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><header><h1>工程师需求表</h1><button id="open">打开需求</button><input hidden type="file" accept=".json" id="file" style="display:none"><button id="save">导出需求 JSON</button></header><nav></nav><main><output></output><section id="fields"></section></main>
+<script>
+const seed=/*__FORM__*/;let q=structuredClone(seed),tab='项目';const topKeys=['schema','项目名','母版','机型','样式'];const nav=document.querySelector('nav'),host=document.querySelector('#fields'),status=document.querySelector('output');
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
+const isObj=x=>x!==null&&typeof x==='object',title=x=>x?.名称||x?.窗口||x?.表名||x?.设备名||x?.标签||x?.点位||x?.文本||'';
+function editor(obj,key,label){
+ const val=obj[key];if(!isObj(val)){const l=el('label',label),f=el('input');f.value=val??'';f.type=typeof val==='boolean'?'checkbox':typeof val==='number'?'number':'text';if(f.type==='number')f.step='any';if(f.type==='checkbox')f.checked=val;
+ f.oninput=()=>{if(f.type==='number'&&(f.value===''||!Number.isFinite(f.valueAsNumber))){f.setCustomValidity('请输入数字');return}f.setCustomValidity('');obj[key]=f.type==='number'?f.valueAsNumber:f.type==='checkbox'?f.checked:f.value};l.append(f);return l}
+ if(Array.isArray(val))return array(val,label);
+ const d=el('details',null,'array');d.open=true;d.append(el('summary',label));const group=el('fieldset',null,'fields');for(const k of Object.keys(val))group.append(editor(val,k,k));d.append(group);return d
+}
+function prototypes(label,list){const found=[];function walk(v){if(!isObj(v))return;for(const [k,x] of Object.entries(v)){if(k===label&&Array.isArray(x))found.push(...x);walk(x)}}walk(seed);const seen=new Set();return [...list,...found].filter(x=>{const sig=isObj(x)?Object.keys(x).join('|')+(x.控件||''):typeof x;if(seen.has(sig))return false;seen.add(sig);return true})}
+function array(list,label){const d=el('div',null,'array'),bar=el('div',null,'top'),select=el('select');select.setAttribute('aria-label','新增'+label+'的原型');bar.append(el('strong',label+' · '+list.length));
+ const choices=prototypes(label,list);choices.forEach((x,i)=>{const o=el('option',String(x?.控件||title(x)||(isObj(x)?Object.keys(x)[0]:x)));o.value=i;select.append(o)});if(choices.length){bar.append(select,btn('新增',()=>{list.push(structuredClone(choices[Number(select.value)]));draw()}))}d.append(bar);
+ list.forEach((row,i)=>{const wrap=el('div',null,'row'),line=el('div',null,'top');line.append(el('strong',(i+1)+'. '+title(row)));
+ const up=btn('↑',()=>{[list[i],list[i-1]]=[list[i-1],list[i]];draw()});up.title='上移';up.disabled=i===0;
+ const down=btn('↓',()=>{[list[i],list[i+1]]=[list[i+1],list[i]];draw()});down.title='下移';down.disabled=i===list.length-1;
+ line.append(up,down,btn('复制',()=>{list.splice(i+1,0,structuredClone(row));draw()}),btn('删除',()=>{list.splice(i,1);draw()},'remove'));wrap.append(line);
+ const group=el('fieldset',null,'fields');if(isObj(row)&&!Array.isArray(row)){for(const k of Object.keys(row))group.append(editor(row,k,k))}else group.append(editor(list,i,'值'));wrap.append(group);d.append(wrap)});return d
+}
+function draw(){const cats=['项目',...Object.keys(q).filter(k=>!topKeys.includes(k))];if(!cats.includes(tab))tab='项目';nav.replaceChildren();host.replaceChildren();status.textContent='';for(const k of cats){const b=btn(k,()=>{tab=k;draw()});if(k===tab)b.setAttribute('aria-current','page');nav.append(b)}
+ if(tab==='项目'){const f=el('fieldset',null,'fields');for(const k of topKeys.filter(k=>k in q))f.append(editor(q,k,k));host.append(f)}else host.append(editor(q,tab,tab))}
+document.querySelector('#open').onclick=()=>document.querySelector('#file').click();
+document.querySelector('#file').onchange=async e=>{try{const v=JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,''));if(v.schema!==seed.schema||!Array.isArray(v.页面))throw Error('需求格式不符');q=v;draw()}catch(x){status.textContent=x.message}e.target.value=''};
+document.querySelector('#save').onclick=()=>{const invalid=host.querySelector(':invalid');if(invalid){invalid.reportValidity();return}const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(q,null,2)],{type:'application/json'}));a.download='工程师需求.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};draw();
+</script></html>

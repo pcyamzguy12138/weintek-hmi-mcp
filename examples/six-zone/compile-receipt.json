@@ -1,0 +1,11 @@
+{
+  "sourceSha256": "1e356674d8ae9b5fde17b4134ff3fb5cc3aae07206841805b371afba5e3dffe4",
+  "runtimeSha256": "f12489d247041fbbd5de574b5a3e153042da89b6fdd36818a159c21e8dc952c2",
+  "ok": true,
+  "errors": 0,
+  "warnings": 1,
+  "warningMessages": [
+    "1. 某些文字可能无法使用 Arial 字体正确显示. 请考虑其他字体."
+  ],
+  "deviceActions": false
+}

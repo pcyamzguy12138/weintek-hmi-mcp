@@ -1,0 +1,17 @@
+{
+  "id":"clean-lab","name":"通用演示台","schema":"weintek-template/1","adapter":"factory-windows/1",
+  "baseFile":"template_1920x1080.cmtp","factoryVersion":"6.09.01.617",
+  "sha256":"4a6f1a02562144916216e4f88c594eff9619bce0f8b6ab021b096a86741896d7",
+  "canvas":[1920,1080],"firstWindow":10,"maxPages":100,"maxRows":8,"maxButtons":6,
+  "localWords":[100,7999],
+  "native":{
+    "windowOffset":2746092,"startWindow":"WINDOW_010","headBytes":49,"descriptorBytes":574,"layerGuidOffset":24,
+    "extension":{"firstCount":40,"firstId":100,"capacity":60,"anchor":"System Flat NumPad","anchorId":90,"anchorRecordBytes":15211,"anchorCanvas":[203,203]},
+    "donors":{"文本":[2731922,441],"数值输入":[3504620,952],"数显":[2797836,905],"指示灯":[3317426,993],"换页":[2729640,896],"位按钮":[3328277,990]},
+    "classLinks":[
+      {"word":"8286","range":[3298988,3939962],"count":49},
+      {"word":"849c","range":[3939962,4117175],"count":155},
+      {"word":"84a5","range":[4117533,4121110],"count":27}
+    ]
+  }
+}

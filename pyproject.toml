@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weintek-hmi-mcp"
+version = "1.12.1"
+description = "Local MCP server for Weintek EasyBuilder Pro. Turn Excel or JSON specs into editable HMI projects, preview screens, and trace controls back to PLC or HMI addresses."
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["dependencies"]
+
+[project.scripts]
+weintek-hmi-mcp = "portable_weintek.server:main"
+
+[tool.setuptools]
+packages = ["portable_weintek"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["portable_weintek/requirements.txt"]}
+
+[tool.setuptools.package-data]
+portable_weintek = ["*.json", "*.md", "*.txt", "*.js", "*.html", "templates/*.json"]
+
+[tool.setuptools.data-files]
+"share/weintek-hmi-mcp" = ["llm.md"]
